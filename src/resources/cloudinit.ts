@@ -13,6 +13,18 @@ export interface CloudInitConfig {
   installDocker?: boolean
 }
 
+export function renderCloudInitTemplate(
+  templateName: string,
+  data: Record<string, unknown> = {}
+): string {
+  const templatePath = path.resolve(
+    import.meta.dirname,
+    `../../templates/cloudinit/${templateName}.liquid`
+  )
+  const templateContent = fs.readFileSync(templatePath, 'utf-8')
+  return engine.parseAndRenderSync(templateContent, data) as string
+}
+
 export function genCloudInit(
   _name: string,
   config: CloudInitConfig,
@@ -20,21 +32,11 @@ export function genCloudInit(
 ): pulumi.Output<string> {
   const parts: pulumi.Input<cloudinit.types.input.ConfigPart>[] = []
 
-  // biome-ignore lint/suspicious/noExplicitAny: Can be any object
-  const renderTemplate = (templateName: string, data: any) => {
-    const templatePath = path.resolve(
-      import.meta.dirname,
-      `../../templates/cloudinit/${templateName}.liquid`
-    )
-    const templateContent = fs.readFileSync(templatePath, 'utf-8')
-    return engine.parseAndRenderSync(templateContent, data)
-  }
-
   if (config.main) {
     parts.push({
       filename: 'cloudinit.yaml',
       contentType: 'text/cloud-config',
-      content: renderTemplate('cloudinit', config.main),
+      content: renderCloudInitTemplate('cloudinit', config.main),
       mergeType: 'list(append)+dict(no_replace,recurse_list)',
     })
   }
@@ -43,7 +45,7 @@ export function genCloudInit(
     parts.push({
       filename: 'cloudinit-mounts.yaml',
       contentType: 'text/cloud-config',
-      content: renderTemplate('cloudinit-mounts', config.mounts),
+      content: renderCloudInitTemplate('cloudinit-mounts', config.mounts),
       mergeType: 'list(append)+dict(no_replace,recurse_list)',
     })
   }
@@ -52,7 +54,7 @@ export function genCloudInit(
     parts.push({
       filename: 'disable-firewall.yaml',
       contentType: 'text/cloud-config',
-      content: renderTemplate('disable-firewall', {}),
+      content: renderCloudInitTemplate('disable-firewall', {}),
       mergeType: 'list(append)+dict(no_replace,recurse_list)',
     })
   }
@@ -61,7 +63,7 @@ export function genCloudInit(
     parts.push({
       filename: 'install-docker.yaml',
       contentType: 'text/cloud-config',
-      content: renderTemplate('install-docker', {}),
+      content: renderCloudInitTemplate('install-docker', {}),
       mergeType: 'list(append)+dict(no_replace,recurse_list)',
     })
   }
