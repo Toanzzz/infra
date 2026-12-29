@@ -81,7 +81,6 @@ redis:
   #pass: example-pass
   #prefix: example-prefix
   #db: 1
-
 #redisForPubsub:
 #  host: redis
 #  port: 6379
@@ -163,7 +162,7 @@ fulltextSearch:
 # ONCE YOU HAVE STARTED THE INSTANCE, DO NOT CHANGE THE
 # ID SETTINGS AFTER THAT!
 
-id: 'aidx'
+id: "aidx"
 
 #   ┌────────────────┐
 #───┘ Error tracking └──────────────────────────────────────────

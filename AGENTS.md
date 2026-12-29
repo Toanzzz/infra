@@ -2,7 +2,7 @@
 
 ## Package layout
 
-```
+````
 Pulumi.yaml              # Pulumi project, provider defaults, shared config
 Pulumi.<stack>.yaml      # Stack-specific config and encrypted secrets
 package.json             # Pulumi provider dependencies and infra scripts
@@ -21,7 +21,7 @@ bun run check:types
 bun run up
 bun run output
 bun run preview
-```
+````
 
 Do not run `bun run up` or any other command that mutates a remote Pulumi stack unless the user explicitly asks for it. Prefer `bun run preview` for infrastructure graph validation when credentials and stack config are available.
 

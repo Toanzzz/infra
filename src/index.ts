@@ -71,6 +71,7 @@ new DnsRecords('cloudflare-dns', {
   records: [
     {
       zoneId: ToanCloudflareZones['toan.io'],
+      zoneName: 'toan.io',
       name: 'oracle',
       content: instance.publicIp,
       type: 'A',
@@ -78,6 +79,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['toan.io'],
+      zoneName: 'toan.io',
       name: 'sync',
       content: instance.publicIp,
       type: 'A',
@@ -85,6 +87,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['ngao.vn'],
+      zoneName: 'ngao.vn',
       name: 'games',
       content: instance.publicIp,
       type: 'A',
@@ -92,6 +95,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['mup.vn'],
+      zoneName: 'mup.vn',
       name: '@',
       content: instance.publicIp,
       type: 'A',
@@ -99,6 +103,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['toan.io'],
+      zoneName: 'toan.io',
       name: 'oracle',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -106,6 +111,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['toan.io'],
+      zoneName: 'toan.io',
       name: 'sync',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -113,6 +119,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['ngao.vn'],
+      zoneName: 'ngao.vn',
       name: 'games',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -120,6 +127,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['mup.vn'],
+      zoneName: 'mup.vn',
       name: '@',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -127,6 +135,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['coralhub.cc'],
+      zoneName: 'coralhub.cc',
       name: '@',
       content: instance.publicIp,
       type: 'A',
@@ -134,6 +143,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['coralhub.cc'],
+      zoneName: 'coralhub.cc',
       name: '@',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -141,6 +151,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['coralhub.cc'],
+      zoneName: 'coralhub.cc',
       name: 'api',
       content: 'coralhub.cc',
       type: 'CNAME',
@@ -148,6 +159,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['coralhub.cc'],
+      zoneName: 'coralhub.cc',
       name: 'restate',
       content: 'coralhub.cc',
       type: 'CNAME',
@@ -155,6 +167,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['imtp.work'],
+      zoneName: 'imtp.work',
       name: 'mira',
       content: instance.publicIp,
       type: 'A',
@@ -162,6 +175,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['imtp.work'],
+      zoneName: 'imtp.work',
       name: 'mira',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -169,6 +183,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['ngao.vn'],
+      zoneName: 'ngao.vn',
       name: 'social-indexer-api',
       content: instance.publicIp,
       type: 'A',
@@ -176,6 +191,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['ngao.vn'],
+      zoneName: 'ngao.vn',
       name: 'social-indexer-api',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -183,6 +199,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: NerdCoderCloudflareZones['nerdcoder.dev'],
+      zoneName: 'nerdcoder.dev',
       name: 'social-indexer-api',
       content: instance.publicIp,
       type: 'A',
@@ -190,6 +207,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: NerdCoderCloudflareZones['nerdcoder.dev'],
+      zoneName: 'nerdcoder.dev',
       name: 'social-indexer-api',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -197,6 +215,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['toan.io'],
+      zoneName: 'toan.io',
       name: 'saigon-tour-api',
       content: instance.publicIp,
       type: 'A',
@@ -204,6 +223,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['toan.io'],
+      zoneName: 'toan.io',
       name: 'saigon-tour-api',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -211,6 +231,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['toan.io'],
+      zoneName: 'toan.io',
       name: 'shop-watcher-api',
       content: instance.publicIp,
       type: 'A',
@@ -218,6 +239,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: ToanCloudflareZones['toan.io'],
+      zoneName: 'toan.io',
       name: 'shop-watcher-api',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -225,6 +247,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: NerdCoderCloudflareZones['shopwatcher.org'],
+      zoneName: 'shopwatcher.org',
       name: 'api',
       content: instance.publicIp,
       type: 'A',
@@ -232,6 +255,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: NerdCoderCloudflareZones['shopwatcher.org'],
+      zoneName: 'shopwatcher.org',
       name: 'api',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -239,6 +263,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: NerdCoderCloudflareZones['shopwatcher.org'],
+      zoneName: 'shopwatcher.org',
       name: 'search',
       content: instance.publicIp,
       type: 'A',
@@ -246,6 +271,7 @@ new DnsRecords('cloudflare-dns', {
     },
     {
       zoneId: NerdCoderCloudflareZones['shopwatcher.org'],
+      zoneName: 'shopwatcher.org',
       name: 'search',
       content: instance.publicIpv6,
       type: 'AAAA',
@@ -255,6 +281,7 @@ new DnsRecords('cloudflare-dns', {
     // wrangler deploy. www only exists so the redirect below can match it.
     {
       zoneId: NerdCoderCloudflareZones['shopwatcher.org'],
+      zoneName: 'shopwatcher.org',
       name: 'www',
       content: '100::',
       type: 'AAAA',

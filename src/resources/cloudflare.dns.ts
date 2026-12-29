@@ -3,6 +3,7 @@ import * as pulumi from '@pulumi/pulumi'
 
 export interface DnsRecordArgs {
   zoneId: string
+  zoneName: string
   name: string
   type: string
   content: pulumi.Input<string>
@@ -13,7 +14,10 @@ export interface DnsRecordsArgs {
   records: DnsRecordArgs[]
 }
 
-function recordResourceName(componentName: string, record: DnsRecordArgs): string {
+function recordResourceName(
+  componentName: string,
+  record: DnsRecordArgs
+): string {
   const host = record.name === '@' ? 'apex' : record.name
   return `${componentName}-${record.zoneId.slice(0, 8)}-${host}-${record.type}`
 }
@@ -30,7 +34,10 @@ export class DnsRecords extends pulumi.ComponentResource {
       new cloudflare.DnsRecord(
         recordResourceName(name, record),
         {
-          name: record.name,
+          name:
+            record.name === '@'
+              ? record.zoneName
+              : `${record.name}.${record.zoneName}`,
           type: record.type,
           content: record.content as pulumi.Output<string>,
           zoneId: record.zoneId,

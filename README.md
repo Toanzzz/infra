@@ -21,10 +21,10 @@ and applies it with `caddy reload` so in-flight requests survive.
 
 Upstreams are addressed one of two ways, chosen per site in the Caddyfile:
 
-| Target | Address as | Requires |
-|---|---|---|
-| Container on the `edge` network | `<service>:<port>`, or a `dynamic a` block when the upstream is scaled during deploys | The stack joins `edge` |
-| Host port | `host.docker.internal:<port>` | Published on `0.0.0.0`; a `127.0.0.1`-only publish is unreachable |
+| Target                          | Address as                                                                            | Requires                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Container on the `edge` network | `<service>:<port>`, or a `dynamic a` block when the upstream is scaled during deploys | The stack joins `edge`                                            |
+| Host port                       | `host.docker.internal:<port>`                                                         | Published on `0.0.0.0`; a `127.0.0.1`-only publish is unreachable |
 
 `edge` is shared by every stack that wants to be routable by name, and is created once with
 `docker network create edge`. Prefix service aliases with the stack name (`coralhub-api`, not `api`):
@@ -154,11 +154,11 @@ Ensure your tokens and keys have the following minimum permissions:
 
 The user associated with the provided `userOcid` and API key must have permissions to manage resources within the target compartment.
 
-| Service | Permissions | Reason |
-|---------|-------------|--------|
-| Networking | `Manage VCNs`, `Manage Subnets`, `Manage Security Lists`, `Manage Route Tables`, `Manage Internet Gateways` | Provision the VCN and necessary networking components. |
-| Compute | `Manage Instances`, `Manage Volume Attachments` | Manage the free tier host and its lifecycle. |
-| Block Storage | `Manage Volumes` | Provision the block volumes used for `/data` and `/backup` mounts. |
+| Service       | Permissions                                                                                                 | Reason                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Networking    | `Manage VCNs`, `Manage Subnets`, `Manage Security Lists`, `Manage Route Tables`, `Manage Internet Gateways` | Provision the VCN and necessary networking components.             |
+| Compute       | `Manage Instances`, `Manage Volume Attachments`                                                             | Manage the free tier host and its lifecycle.                       |
+| Block Storage | `Manage Volumes`                                                                                            | Provision the block volumes used for `/data` and `/backup` mounts. |
 
 #### Cloudflare (`cloudflare:apiToken`)
 
@@ -170,19 +170,19 @@ Cloudflare accounts used by this stack:
 - NerdCoder account `d6bddb74e0e492ddb7854faeaeca690a`, containing
   `nerdcoder.dev`, `shopwatcher.org` and `socom.vn`.
 
-| Scope | Resource | Access Level | Reason |
-|-------|----------|--------------|--------|
-| Zone | DNS | Write | Create, update, and delete the managed A, AAAA, and CNAME records. |
-| Zone | Single Redirect | Edit | Manage the `www.shopwatcher.org` → `shopwatcher.org` redirect ruleset. |
+| Scope | Resource        | Access Level | Reason                                                                 |
+| ----- | --------------- | ------------ | ---------------------------------------------------------------------- |
+| Zone  | DNS             | Write        | Create, update, and delete the managed A, AAAA, and CNAME records.     |
+| Zone  | Single Redirect | Edit         | Manage the `www.shopwatcher.org` → `shopwatcher.org` redirect ruleset. |
 
 The `nerdcoder.dev`, `shopwatcher.org` and `socom.vn` zones are in Cloudflare
 account `d6bddb74e0e492ddb7854faeaeca690a`:
 
-| Zone | Zone ID |
-|---|---|
-| `nerdcoder.dev` | `d077134ba69695de326a489dc26102c1` |
+| Zone              | Zone ID                            |
+| ----------------- | ---------------------------------- |
+| `nerdcoder.dev`   | `d077134ba69695de326a489dc26102c1` |
 | `shopwatcher.org` | `39ec835fafff7de71482b2c5f84b9fc9` |
-| `socom.vn` | `df8823b29695d7c0b4e1aca2667e3a45` |
+| `socom.vn`        | `df8823b29695d7c0b4e1aca2667e3a45` |
 
 `shopwatcher.org` itself is the shop-watcher web Worker's custom domain, which
 its own `wrangler deploy` creates. This stack owns `api.shopwatcher.org`
