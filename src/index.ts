@@ -5,14 +5,28 @@ import {
   ToanCloudflareZones,
 } from './libs/constants.ts'
 import { DnsRecords } from './resources/cloudflare.dns.ts'
+import { BackupBucket } from './resources/cloudflare.r2.ts'
 import { ZoneRedirects } from './resources/cloudflare.redirect.ts'
 import { OracleInstance } from './resources/oci.instance.ts'
 import { Vcn } from './resources/oci.vcn.ts'
 
 const config = loadConfig()
 
+const backupBucket = config.cloudflareAccountId
+  ? new BackupBucket('backup-storage', {
+      accountId: config.cloudflareAccountId,
+    })
+  : undefined
+
 // Define Oracle Provider
-const oracleProvider = new oci.Provider('oracle-provider')
+const oracleProvider = new oci.Provider('oracle-provider', {
+  auth: 'ApiKey',
+  fingerprint: config.oracle.fingerprint,
+  privateKey: config.oracle.privateKey,
+  region: config.oracle.region,
+  tenancyOcid: config.oracle.tenancyOcid,
+  userOcid: config.oracle.userOcid,
+})
 
 // Create Oracle VCN
 const vcn = new Vcn(
@@ -50,6 +64,7 @@ export const publicIp = instance.publicIp
 export const publicIpv6 = instance.publicIpv6
 export const dataVolumeDevice = instance.dataVolumeDevice
 export const backupVolumeDevice = instance.backupVolumeDevice
+export const backupBucketName = backupBucket?.name
 
 // Create DNS Records
 new DnsRecords('cloudflare-dns', {

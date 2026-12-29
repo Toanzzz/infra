@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Cloudflare R2 backup sync
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 UTC
+Persistent=true
+RandomizedDelaySec=10m
+Unit=t-oracle-r2-backup.service
+
+[Install]
+WantedBy=timers.target

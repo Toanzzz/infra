@@ -7,7 +7,8 @@
  *   mise run credentials
  *
  * Prompts for the Pulumi secrets used by this project, verifies each stored
- * value with Pulumi, and never places secrets in command arguments or output.
+ * value with Pulumi, then optionally configures the host-side R2 backup
+ * service. Secrets are never placed in command arguments or output.
  */
 
 import { spawnSync } from 'node:child_process'
@@ -25,7 +26,9 @@ const SECRET_KEYS = [
 type SecretKey = (typeof SECRET_KEYS)[number]
 
 const CLOUDFLARE_TOKEN_TEMPLATE =
-  'https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=toan-infra-pulumi-dns'
+  'https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_r2%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=toan-infra-pulumi'
+const CLOUDFLARE_ACCOUNT_CONFIG_KEY = 'toan-infra:cloudflareAccountId'
+const R2_BUCKET_NAME = 't-oracle-backups'
 
 /** Runs Pulumi and returns its result without exposing command output. */
 function runPulumi(
@@ -124,6 +127,12 @@ function store(key: SecretKey, value: string): boolean {
   return result.status === 0 && verify(key)
 }
 
+/** Stores a non-secret Pulumi configuration value through stdin. */
+function storeConfig(key: string, value: string): boolean {
+  if (!value) throw new Error(`No value supplied for ${key}`)
+  return runPulumi(['config', 'set', key], `${value}\n`).status === 0
+}
+
 /** Explains the required cross-account Cloudflare token and prints its template. */
 function explainCloudflareToken(): void {
   console.log(`
@@ -131,10 +140,12 @@ Cloudflare token requirements:
   - User-owned token
   - Zone → DNS → Write
   - Zone → Single Redirect → Edit (the www.shopwatcher.org redirect)
+  - Account → Workers R2 Storage → Write
   - Select the existing project zones from src/libs/constants.ts
   - Also select nerdcoder.dev, shopwatcher.org and socom.vn in account
     d6bddb74e0e492ddb7854faeaeca690a
-  - Leave Workers, R2, KV, Pages, SSL, analytics, billing, and user scopes off
+  - Scope Workers R2 Storage to the account that owns t-oracle-backups
+  - Do not select the bucket item permission. It cannot create the bucket.
 
 Token template:
   ${CLOUDFLARE_TOKEN_TEMPLATE}
@@ -142,6 +153,54 @@ Token template:
 The link pre-fills the permission only. Select the required zones in both
 Cloudflare accounts before creating the token.
 `)
+}
+
+/** Builds a Cloudflare dashboard link with the R2 token form prefilled. */
+function r2TokenTemplateUrl(): string {
+  const query = new URLSearchParams({
+    name: 't-oracle-backup',
+    permissionGroupKeys: JSON.stringify([{ key: 'workers_r2', type: 'edit' }]),
+  })
+  return `https://dash.cloudflare.com/?to=/:account/api-tokens&${query.toString()}`
+}
+
+/** Explains the R2 token and bucket setup needed by the host backup service. */
+async function explainR2Token(): Promise<void> {
+  const tokenUrl = r2TokenTemplateUrl()
+  console.log(`
+Cloudflare R2 token requirements:
+  - The bucket managed by Pulumi is ${R2_BUCKET_NAME}
+  - The Pulumi Cloudflare token must include Account → Workers R2 Storage → Write
+  - This permission creates, lists, configures, and deletes buckets
+  - The host backup service uses separate R2 S3 access keys for object uploads
+  - The bucket item permission is for object access and cannot create a bucket
+
+Prefilled token link:
+  ${tokenUrl}
+
+Cloudflare shows the Access Key ID and Secret Access Key only once. Copy
+both values before continuing.
+`)
+
+  const open = await prompt('Open the prefilled R2 token link? [y/N] ')
+  if (open.toLowerCase() === 'y') {
+    const result = spawnSync('open', [tokenUrl], { stdio: 'inherit' })
+    if (result.status !== 0)
+      console.log(styleText('yellow', 'Could not open the link automatically'))
+  }
+}
+
+/** Runs the existing host installer with the selected account ID. */
+function installR2BackupService(accountId: string): boolean {
+  const result = spawnSync(
+    'bun',
+    ['run', 'scripts/deploy-r2-backup.ts', 't-oracle'],
+    {
+      env: { ...process.env, R2_ACCOUNT_ID: accountId },
+      stdio: 'inherit',
+    }
+  )
+  return result.status === 0
 }
 
 /** Walks through existing and missing Pulumi secrets. */
@@ -176,6 +235,44 @@ async function main(): Promise<void> {
         ? styleText('green', `✓ Stored and verified ${key}`)
         : styleText('yellow', `! Stored ${key}; verification failed`)
     )
+  }
+
+  const currentAccountId = runPulumi(['config', 'get', 'cloudflareAccountId'])
+  const configuredAccountId =
+    currentAccountId.status === 0
+      ? String(currentAccountId.stdout || '').trim()
+      : ''
+  const accountId = await prompt(
+    configuredAccountId
+      ? `Cloudflare R2 account ID is ${configuredAccountId}. Keep it? [Y/n] `
+      : 'Cloudflare account ID for R2 backups: '
+  )
+  const selectedAccountId =
+    configuredAccountId && accountId.toLowerCase() !== 'n'
+      ? configuredAccountId
+      : configuredAccountId && accountId.toLowerCase() === 'n'
+        ? await prompt('New Cloudflare account ID: ')
+        : accountId
+  if (!selectedAccountId)
+    throw new Error('Cloudflare account ID cannot be empty')
+  if (storeConfig(CLOUDFLARE_ACCOUNT_CONFIG_KEY, selectedAccountId)) {
+    console.log(styleText('green', `✓ Stored ${CLOUDFLARE_ACCOUNT_CONFIG_KEY}`))
+  } else {
+    throw new Error(`Could not store ${CLOUDFLARE_ACCOUNT_CONFIG_KEY}`)
+  }
+
+  await explainR2Token()
+  const install = await prompt(
+    'Install or refresh the t-oracle R2 backup service now? [y/N] '
+  )
+  if (install.toLowerCase() === 'y') {
+    const installed = installR2BackupService(selectedAccountId)
+    console.log(
+      installed
+        ? styleText('green', '✓ Installed and verified the t-oracle R2 service')
+        : styleText('red', '✗ R2 service installation failed')
+    )
+    if (!installed) process.exitCode = 1
   }
 
   process.stdin.pause()

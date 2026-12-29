@@ -1,0 +1,10 @@
+[Unit]
+Description=Sync /backup to Cloudflare R2
+RequiresMountsFor=/backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/t-oracle-r2-backup
+User=root

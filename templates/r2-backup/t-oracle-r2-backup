@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SOURCE=/backup
+REMOTE=r2:t-oracle-backups/t-oracle
+CONFIG=/etc/rclone/rclone.conf
+
+if ! mountpoint -q "$SOURCE"; then
+  echo "Backup source is not a mounted filesystem: $SOURCE" >&2
+  exit 1
+fi
+
+command -v rclone >/dev/null
+rclone copy "$SOURCE" "$REMOTE" \
+  --config "$CONFIG" \
+  --fast-list \
+  --create-empty-src-dirs \
+  --checkers=4 \
+  --transfers=2 \
+  --metadata \
+  --log-level INFO
+
+# Keep remote objects for 30 days after their last modification.
+rclone delete "$REMOTE" --config "$CONFIG" --min-age 30d --rmdirs --log-level INFO

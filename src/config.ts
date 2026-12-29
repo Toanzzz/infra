@@ -9,8 +9,14 @@ export interface InfraConfig {
     compartmentId: string
     availabilityDomain: string
     imageId: string
+    region: string
+    tenancyOcid?: pulumi.Output<string>
+    userOcid?: pulumi.Output<string>
+    fingerprint?: pulumi.Output<string>
+    privateKey?: pulumi.Output<string>
   }
   sshKeys: string[]
+  cloudflareAccountId?: string
 }
 
 export function loadConfig(): InfraConfig {
@@ -24,7 +30,13 @@ export function loadConfig(): InfraConfig {
         pulumiConfig.get('oracleAvailabilityDomain') ||
         DEFAULT_ORACLE_AVAILABILITY_DOMAIN,
       imageId: pulumiConfig.get('oracleImageId') || DEFAULT_ORACLE_IMAGE_ID,
+      region: oracleConfig.get('region') ?? 'ap-singapore-1',
+      tenancyOcid: oracleConfig.getSecret('tenancyOcid'),
+      userOcid: oracleConfig.getSecret('userOcid'),
+      fingerprint: oracleConfig.getSecret('fingerprint'),
+      privateKey: oracleConfig.getSecret('privateKey'),
     },
     sshKeys: pulumiConfig.getObject<string[]>('sshKeys') || [],
+    cloudflareAccountId: pulumiConfig.get('cloudflareAccountId') || undefined,
   }
 }

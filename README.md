@@ -62,6 +62,48 @@ bun run up
 bun run output
 ```
 
+## Cloudflare R2 backups
+
+The stack can create the private `t-oracle-backups` R2 bucket in the personal
+Cloudflare account. Configure the account before running a preview:
+
+```sh
+pulumi config set toan-infra:cloudflareAccountId <personal-cloudflare-account-id>
+bun run preview
+```
+
+Create an R2 API token with object read, write, and delete access to this
+bucket. Install the host service with the account ID in the environment:
+
+```sh
+R2_ACCOUNT_ID=<personal-cloudflare-account-id> mise run host:deploy-r2-backup t-oracle
+```
+
+Run `bun run preview` and `bun run up` after setting
+`toan-infra:cloudflareAccountId` so Pulumi creates the bucket before installing
+the host service.
+
+The installer prompts for the R2 access key ID and secret, stores them in
+`/etc/rclone/rclone.conf` on the host, installs `rclone`, and enables a daily
+timer for 06:00 UTC. The service copies `/backup` to
+`r2:t-oracle-backups/t-oracle/` and retains remote objects for 30 days.
+Objects removed locally are not immediately deleted remotely.
+
+Inspect or run the service manually:
+
+```sh
+ssh t-oracle 'sudo systemctl status t-oracle-r2-backup.timer'
+ssh t-oracle 'sudo systemctl start t-oracle-r2-backup.service'
+ssh t-oracle 'sudo journalctl -u t-oracle-r2-backup.service --no-pager'
+ssh t-oracle 'sudo rclone lsf r2:t-oracle-backups/t-oracle --config /etc/rclone/rclone.conf'
+```
+
+Restore a backup into a separate local directory:
+
+```sh
+ssh t-oracle 'sudo rclone copy r2:t-oracle-backups/t-oracle/shop-watcher /tmp/restore/shop-watcher --config /etc/rclone/rclone.conf'
+```
+
 ## Deployment Instructions
 
 To deploy the infrastructure, you need to configure your Pulumi stack variables.
@@ -85,6 +127,7 @@ pulumi config set --secret cloudflare:apiToken <your-cloudflare-api-token>
 pulumi config set toan-infra:oracleCompartmentId <your-compartment-id>
 pulumi config set toan-infra:oracleAvailabilityDomain <your-availability-domain>
 pulumi config set toan-infra:oracleImageId <your-image-id>
+pulumi config set toan-infra:cloudflareAccountId <personal-cloudflare-account-id>
 
 # Provide your SSH keys (JSON array of strings)
 pulumi config set --path 'toan-infra:sshKeys[0]' "ssh-ed25519 AAAAC3... user@host"
@@ -92,6 +135,16 @@ pulumi config set --path 'toan-infra:sshKeys[0]' "ssh-ed25519 AAAAC3... user@hos
 # Guided setup for all Pulumi secrets
 mise run credentials
 ```
+
+The Cloudflare API token used by Pulumi must include Zone DNS Write, Zone Single
+Redirect Edit, and Account Workers R2 Storage Write. The account-level R2
+permission is required when Pulumi creates `t-oracle-backups`. A bucket item
+permission cannot create the bucket.
+
+`mise run credentials` also stores `toan-infra:cloudflareAccountId`, explains
+the token permissions, and can install the `t-oracle` backup service. R2 access
+keys are written only to the host's root-owned rclone configuration and are
+never stored in Pulumi config.
 
 ### 2. Provider Permissions
 
